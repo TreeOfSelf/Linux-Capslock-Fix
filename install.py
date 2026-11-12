@@ -482,6 +482,7 @@ SERVICE_PATH = "/etc/systemd/system/capslock-fix.service"
 SCRIPT_PATH = "/usr/local/bin/capslock-fix.py"
 UNINSTALL_PATH = "/usr/local/bin/capslock-fix-uninstall.py"
 CONFIG_PATH = "/etc/capslock-fix.json"
+QUIRK_PATH = "/etc/libinput/capslock-fixed.quirks"
 
 
 if os.geteuid() != 0:
@@ -492,7 +493,7 @@ if os.geteuid() != 0:
 subprocess.run(["systemctl", "stop", SERVICE_NAME], check=False)
 subprocess.run(["systemctl", "disable", SERVICE_NAME], check=False)
 
-for path in [SERVICE_PATH, SCRIPT_PATH, UNINSTALL_PATH, CONFIG_PATH]:
+for path in [SERVICE_PATH, SCRIPT_PATH, UNINSTALL_PATH, CONFIG_PATH, QUIRK_PATH]:
     if os.path.exists(path):
         os.remove(path)
         print(f"Removed {path}")
@@ -501,6 +502,13 @@ subprocess.run(["systemctl", "daemon-reload"], check=False)
 
 print("Done. Capslock fix has been uninstalled.")
 '''
+
+QUIRK_PATH = "/etc/libinput/capslock-fixed.quirks"
+QUIRK_CONTENT = """[capslock-fixed]
+MatchName=capslock-fixed
+MatchUdevType=keyboard
+AttrKeyboardIntegration=internal
+"""
 
 SERVICE_CONTENT = """[Unit]
 Description=Caps Lock Instant Toggle Fix
@@ -588,6 +596,11 @@ def main():
 
     print("Creating service...")
     write_file(SERVICE_PATH, SERVICE_CONTENT, 0o644)
+    # Lets libinput treat the virtual keyboard as built in, so laptop touchpads keep
+    # "disable while typing" and palm rejection (issue #12)
+    print("Creating libinput quirk...")
+    os.makedirs(os.path.dirname(QUIRK_PATH), exist_ok=True)
+    write_file(QUIRK_PATH, QUIRK_CONTENT, 0o644)
 
     subprocess.run(["systemctl", "daemon-reload"], check=False)
 

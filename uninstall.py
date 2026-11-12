@@ -9,6 +9,7 @@ SERVICE_PATH = "/etc/systemd/system/capslock-fix.service"
 SCRIPT_PATH = "/usr/local/bin/capslock-fix.py"
 UNINSTALL_PATH = "/usr/local/bin/capslock-fix-uninstall.py"
 CONFIG_PATH = "/etc/capslock-fix.json"
+QUIRK_PATH = "/etc/libinput/capslock-fixed.quirks"
 
 
 if os.geteuid() != 0:
@@ -19,7 +20,7 @@ if os.geteuid() != 0:
 subprocess.run(["systemctl", "stop", SERVICE_NAME], check=False)
 subprocess.run(["systemctl", "disable", SERVICE_NAME], check=False)
 
-for path in [SERVICE_PATH, SCRIPT_PATH, UNINSTALL_PATH, CONFIG_PATH]:
+for path in [SERVICE_PATH, SCRIPT_PATH, UNINSTALL_PATH, CONFIG_PATH, QUIRK_PATH]:
     if os.path.exists(path):
         os.remove(path)
         print(f"Removed {path}")

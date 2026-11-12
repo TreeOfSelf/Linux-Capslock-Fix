@@ -75,7 +75,24 @@ RestartSec=2
 WantedBy=multi-user.target
 ```
 
-### 4. Reload and add a keyboard
+### 4. Laptops: keep "disable while typing" working
+libinput only pauses the touchpad while you type on a built-in keyboard, and the virtual keyboard this script creates counts as external. Tell libinput it is built in:
+```bash
+sudo mkdir -p /etc/libinput
+sudo nano /etc/libinput/capslock-fixed.quirks
+```
+
+Paste:
+```ini
+[capslock-fixed]
+MatchName=capslock-fixed
+MatchUdevType=keyboard
+AttrKeyboardIntegration=internal
+```
+
+Log out and back in for it to take effect. The quick installer does this for you.
+
+### 5. Reload and add a keyboard
 ```bash
 sudo systemctl daemon-reload
 sudo /usr/local/bin/capslock-fix.py add
